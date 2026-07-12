@@ -1,5 +1,41 @@
 # Spectral Morph (Max/MSP)
 
+[English](#english) | [日本語](#日本語)
+
+---
+
+## English
+
+**Spectral morphing** where timbre A continuously transforms into B (a `pfft~` phase-vocoder-style cross-synthesis).
+
+### Files
+- `spectral_morph.maxpat` … the main patch (open this one).
+- `morph~.maxpat` … the `pfft~` spectral-processing subpatch (must be in the same folder).
+
+> Keep both files in the same folder — Max looks for `morph~` in the main patch's folder.
+
+### Usage
+1. Open `spectral_morph.maxpat` in Max 8/9.
+2. Click **read** (top-left, source A) → choose audio A. The right **read** → audio B.
+3. Turn on the **audio on** toggle (bottom-right) to start DSP.
+4. Move the **MORPH slider**: `0 = fully A`, `1 = fully B`, continuous morph in between.
+   - Loop playback auto-starts via loadbang (`loop 1` + position 0).
+
+### How it works
+`fftin~` FFTs both sounds → `cartopol~` splits into magnitude/phase → interpolate by the morph value: `mag = magA + (magB-magA)*morph`, `phase = phA + (phB-phA)*morph` → `poltocar~` → `fftout~` inverse-FFT resynthesis. FFT 2048 / overlap 4.
+
+### Tuning
+- Higher quality: `pfft~ morph~ 4096 4` (more resolution) / set overlap to 8.
+- Logarithmic (geometric) magnitude interpolation sounds more natural in the middle: replace `-~ → *~ → +~` with a `pow~`-based `magA^(1-m) * magB^m`.
+- Phase is linearly interpolated, so the midpoint smears a little. For a cleaner result, fix phase to one side (cross-synthesis) or add phase-unwrapping.
+
+### Input material
+Load two WAVs exported from SOUND SHREDDER (`~/dev/sound-shredder`), or two classified slices, into A/B to morph between beat materials.
+
+---
+
+## 日本語
+
 音色Aが連続的にBへ変形する **スペクトル・モーフィング**（pfft~ 位相ボコーダ型クロスシンセシス）。
 
 ## 構成
